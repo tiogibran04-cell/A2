@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Apex Analytics</title>
+    <style>
+        :root {
+            --bg-color: #050505;
+            --surface: #111111;
+            --surface-elevated: #1a1a1a;
+            --primary: #f59e0b;
+            --primary-dim: rgba(245, 158, 11, 0.2);
+            --secondary: #3b82f6;
+            --text-main: #f8fafc;
+            --text-muted: #64748b;
+            --grid-color: rgba(255, 255, 255, 0.03);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        .analytics-core {
+            background: var(--surface);
+            border: 1px solid #333;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+        }
+
+        .core-header {
+            background: var(--surface-elevated);
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .brand p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-family: monospace;
+            margin-top: 0.25rem;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            background-color: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--primary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+
+        .core-body {
+            padding: 3rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        .data-visualization {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .array-track {
+            display: flex;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 12px;
+            border: 1px solid #222;
+        }
+
+        .data-node {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--surface-elevated);
+            border: 1px solid #444;
+            border-radius: 8px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: monospace;
+            color: var(--text-muted);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .data-node.is-max {
+            background: var(--primary-dim);
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: scale(1.15) translateY(-10px);
+            box-shadow: 0 10px 20px rgba(245, 158, 11, 0.3);
+        }
+
+        .control-center {
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-execute {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--primary);
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-execute::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.2), transparent);
+            transition: all 0.5s ease;
+        }
+
+        .btn-execute:hover::before {
+            left: 100%;
+        }
+
+        .btn-execute:hover {
+            background: var(--primary-dim);
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.2);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            border-top: 1px solid #333;
+            padding-top: 2.5rem;
+        }
+
+        .metric {
+            background: var(--surface-elevated);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #222;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+            font-family: monospace;
+        }
+
+        .text-glow {
+            color: var(--primary);
+            text-shadow: 0 0 15px rgba(245, 158, 11, 0.5);
+        }
+
+        @media (max-width: 600px) {
+            .results-grid { grid-template-columns: 1fr; }
+            .array-track { flex-wrap: wrap; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="analytics-core">
+        <div class="core-header">
+            <div class="brand">
+                <h1>Quantum Apex</h1>
+                <p>Mathematical Array Processor</p>
+            </div>
+            <div class="status-dot"></div>
+        </div>
+
+        <div class="core-body">
+            <div class="data-visualization">
+                <span style="color: var(--text-muted); font-size: 0.85rem; letter-spacing: 1px;">INPUT DATA STREAM</span>
+                <div class="array-track" id="node-container"></div>
+            </div>
+
+            <div class="control-center">
+                <button class="btn-execute" id="trigger-calc">Find Apex Value</button>
+            </div>
+
+            <div class="results-grid">
+                <div class="metric">
+                    <span class="metric-label">Output Nilai Terbesar</span>
+                    <span class="metric-value" id="res-apex">--</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Kategori Puncak</span>
+                    <span class="metric-value" id="res-category" style="font-size: 1.2rem;">--</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Integritas Entitas Set</span>
+                    <span class="metric-value" id="res-unique">--</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const getMax = function(arr) {
+            return Math.max(...arr);
+        };
+
+        const apexEngine = (function() {
+            const memoryMap = new Map();
+            const uniqueEntities = new Set();
+            let executionId = 0;
+
+            const classifyPeak = function(peakValue) {
+                let classification = "";
+                switch(true) {
+                    case (peakValue < 0):
+                        classification = "NEGATIVE_ZONE";
+                        break;
+                    case (peakValue === 0):
+                        classification = "ZERO_BASELINE";
+                        break;
+                    case (peakValue > 0 && peakValue <= 10):
+                        classification = "LOW_ORBIT";
+                        break;
+                    default:
+                        classification = "HIGH_ORBIT";
+                }
+                return classification;
+            };
+
+            return {
+                processDataStream: function(dataArray) {
+                    executionId++;
+                    let engineResult = {
+                        isProcessed: false,
+                        maxValue: null,
+                        tier: "UNKNOWN",
+                        uniqueCount: 0
+                    };
+
+                    let isValidArray = Array.isArray(dataArray) ? true : false;
+
+                    if (isValidArray && dataArray.length > 0) {
+                        let calculatedApex = getMax(dataArray);
+                        
+                        uniqueEntities.clear();
+                        for (let i = 0; i < dataArray.length; i++) {
+                            uniqueEntities.add(dataArray[i]);
+                        }
+
+                        engineResult.isProcessed = true;
+                        engineResult.maxValue = calculatedApex;
+                        engineResult.tier = classifyPeak(calculatedApex);
+                        engineResult.uniqueCount = uniqueEntities.size;
+
+                        memoryMap.set(`EXEC_${executionId}`, calculatedApex);
+                    }
+
+                    return engineResult;
+                }
+            };
+        })();
+
+        const inputTarget = [1, 4, 2, 5, 3];
+        
+        const nodeContainer = document.getElementById('node-container');
+        const triggerCalc = document.getElementById('trigger-calc');
+        const resApex = document.getElementById('res-apex');
+        const resCategory = document.getElementById('res-category');
+        const resUnique = document.getElementById('res-unique');
+
+        const renderNodes = function(arr) {
+            nodeContainer.innerHTML = '';
+            for (let i = 0; i < arr.length; i++) {
+                let div = document.createElement('div');
+                div.className = 'data-node';
+                div.id = `node-${i}`;
+                div.textContent = arr[i];
+                nodeContainer.appendChild(div);
+            }
+        };
+
+        const updateInterface = function(resultObj, originalArray) {
+            if (resultObj.isProcessed) {
+                resApex.textContent = resultObj.maxValue;
+                resApex.classList.add('text-glow');
+                
+                resCategory.textContent = resultObj.tier;
+                resCategory.style.color = "var(--secondary)";
+                
+                resUnique.textContent = `${resultObj.uniqueCount} UNIQUE`;
+
+                for (let i = 0; i < originalArray.length; i++) {
+                    if (originalArray[i] === resultObj.maxValue) {
+                        document.getElementById(`node-${i}`).classList.add('is-max');
+                    }
+                }
+                
+                triggerCalc.textContent = "COMPUTATION COMPLETE";
+                triggerCalc.disabled = true;
+                triggerCalc.style.opacity = "0.5";
+            }
+        };
+
+        triggerCalc.addEventListener('click', function() {
+            let processingResult = apexEngine.processDataStream(inputTarget);
+            updateInterface(processingResult, inputTarget);
+        });
+
+        renderNodes(inputTarget);
+    </script>
+</body>
+</html>
